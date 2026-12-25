@@ -1,0 +1,7 @@
+{
+  "name": "My SMA",
+  "version": "1.0.0",
+  "entry": "./src/indicator.js",
+  "engine": "algocdk-indicator-sdk",
+  "runtime": "pure-js"
+}

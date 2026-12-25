@@ -1,0 +1,12 @@
+{
+  "name": "my-sma",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "algocdk validate ./src/indicator.js",
+    "test:smoke": "algocdk test-smoke ./src/indicator.js",
+    "build": "algocdk build ./src/indicator.js --out ./dist",
+    "info": "algocdk info ./src/indicator.js"
+  }
+}

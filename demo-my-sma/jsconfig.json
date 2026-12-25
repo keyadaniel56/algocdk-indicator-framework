@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "Bundler",
+    "checkJs": false,
+    "allowJs": true
+  },
+  "include": [
+    "src/**/*.js",
+    "algocdk.d.ts"
+  ]
+}
