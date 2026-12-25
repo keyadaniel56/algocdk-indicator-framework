@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/logo.svg" alt="Algocdk Indicator SDK" width="720" />
+</p>
+
 # Algocdk Indicator SDK
 
 Build custom Algocdk indicators in **pure JavaScript** (no TypeScript required).
@@ -166,6 +170,17 @@ my-sma/
     indicator.js
   tests/
     indicator.test.mjs
+```
+
+## CLI branding
+
+The CLI uses the same Algocdk brand theme (orange `ALGO` + white `CDK`).
+It auto-selects a compact logo for small VS Code terminals and a full banner for wide terminals.
+
+```bash
+algocdk --help
+algocdk logo
+algocdk logo --compact
 ```
 
 ## Troubleshooting

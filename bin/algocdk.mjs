@@ -4,9 +4,11 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { toAlgocdkIndicator, toWorkerSource } from '../src/adapter/algocdk.mjs';
 import { runHistorical } from '../src/engine/index.mjs';
+import { banner } from '../src/cli/logo.mjs';
 
 function usage() {
-  console.log(`algocdk <command> [args]
+  console.log(banner());
+  console.log(`Usage: algocdk <command> [args]
 
 Commands:
   create <name> [--dir <dir>]      Scaffold a pure-JS indicator project
@@ -14,11 +16,13 @@ Commands:
   validate <indicator.js|.mjs>     Validate Algocdk compatibility
   build <indicator.js|.mjs> --out <dir>  Build pure-JS Algocdk bundle
   test-smoke <indicator.js|.mjs>   Run deterministic smoke calculation
+  logo [--compact]                 Show Algocdk logo
 
 Examples:
-  node bin/algocdk.mjs create my-sma --dir ./my-sma
-  node bin/algocdk.mjs validate ./my-sma/src/indicator.js
-  node bin/algocdk.mjs build ./my-sma/src/indicator.js --out ./my-sma/dist`);
+  algocdk create my-sma --dir ./my-sma
+  algocdk validate ./my-sma/src/indicator.js
+  algocdk build ./my-sma/src/indicator.js --out ./my-sma/dist
+  algocdk test-smoke ./my-sma/src/indicator.js`);
 }
 
 function arg(name, fallback = null) {
@@ -155,7 +159,13 @@ async function main() {
   const [,, cmd, nameOrFile] = process.argv;
   if (!cmd || cmd === '-h' || cmd === '--help') return usage();
 
+  if (cmd === 'logo') {
+    console.log(banner({ compact: process.argv.includes('--compact'), columns: Number(arg('--cols', process.stdout.columns || 80)) }));
+    return;
+  }
+
   if (cmd === 'create') {
+    console.log(banner());
     const name = nameOrFile;
     if (!name) { console.error('Missing indicator name'); process.exit(2); }
     const dir = path.resolve(process.cwd(), arg('--dir', name.toLowerCase().replace(/[^a-z0-9]+/g, '-')));

@@ -1,6 +1,6 @@
 {
   "name": "algocdk-indicator-sdk",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": false,
   "type": "module",
   "description": "Standalone Algocdk indicator development framework (pure-JS output, SDK/CLI/adapters).",
@@ -21,6 +21,7 @@
   "types": "./index.d.ts",
   "files": [
     "bin",
+    "assets",
     "src",
     "index.d.ts",
     "algocdk.d.ts",
