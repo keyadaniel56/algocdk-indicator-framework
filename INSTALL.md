@@ -6,10 +6,13 @@
 - **npm** (`npm -v`)
 - **VS Code** (recommended for autocomplete)
 
-## Install (one command)
+## Install (recommended)
+
+Download the release package, then install it locally:
 
 ```bash
-npm install -g https://github.com/keyadaniel56/algocdk-indicator-framework/releases/download/v0.1.0/algocdk-indicator-sdk-0.1.0.tgz
+curl -L -O https://github.com/keyadaniel56/algocdk-indicator-framework/releases/download/v0.1.0/algocdk-indicator-sdk-0.1.0.tgz
+npm install -g ./algocdk-indicator-sdk-0.1.0.tgz
 ```
 
 Verify:
@@ -18,7 +21,7 @@ Verify:
 algocdk --help
 ```
 
-That’s it. No repo clone needed.
+> This avoids `git+https://` and remote-URL npm installs, which are blocked on some systems (`EALLOWGIT` / `EALLOWREMOTE`).
 
 ## Create your first indicator
 
@@ -62,6 +65,7 @@ Output:
 
 ## Troubleshooting
 
+- **`EALLOWGIT` / `EALLOWREMOTE`**: download the `.tgz` with `curl` and run `npm install -g ./algocdk-indicator-sdk-0.1.0.tgz`.
 - **`algocdk: command not found`**: reinstall, then restart terminal.
 - **No autocomplete**: open the project folder (not just the file) and confirm `jsconfig.json` + `algocdk.d.ts` exist.
 - **Indicator not loading**: import the built `dist/*.algocdk.js` (not `src/indicator.js`).
