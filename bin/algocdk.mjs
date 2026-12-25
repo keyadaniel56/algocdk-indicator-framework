@@ -1,0 +1,267 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { toAlgocdkIndicator, toWorkerSource } from '../src/adapter/algocdk.mjs';
+import { runHistorical } from '../src/engine/index.mjs';
+
+function usage() {
+  console.log(`algocdk <command> [args]
+
+Commands:
+  create <name> [--dir <dir>]      Scaffold a pure-JS indicator project
+  info <indicator.js|.mjs>         Show indicator metadata
+  validate <indicator.js|.mjs>     Validate Algocdk compatibility
+  build <indicator.js|.mjs> --out <dir>  Build pure-JS Algocdk bundle
+  test-smoke <indicator.js|.mjs>   Run deterministic smoke calculation
+
+Examples:
+  node bin/algocdk.mjs create my-sma --dir ./my-sma
+  node bin/algocdk.mjs validate ./my-sma/src/indicator.js
+  node bin/algocdk.mjs build ./my-sma/src/indicator.js --out ./my-sma/dist`);
+}
+
+function arg(name, fallback = null) {
+  const i = process.argv.indexOf(name);
+  return i >= 0 ? process.argv[i + 1] ?? fallback : fallback;
+}
+
+function ensureDir(p) { fs.mkdirSync(p, { recursive: true }); }
+
+async function loadIndicator(file) {
+  const full = path.resolve(process.cwd(), file);
+  const mod = await import(pathToFileURL(full).href);
+  const def = mod.default || mod.indicator || mod;
+  if (!def || typeof def.calculate !== 'function' || !def.name) {
+    throw new Error('Indicator module must export default indicator object (with name + calculate)');
+  }
+  return { def, full };
+}
+
+function sampleCandles(n = 120) {
+  const out = [];
+  let price = 100;
+  for (let i = 0; i < n; i++) {
+    const open = price;
+    const close = price + Math.sin(i / 5) * 0.8 + (i % 3 === 0 ? 0.2 : -0.1);
+    const high = Math.max(open, close) + 0.3;
+    const low = Math.min(open, close) - 0.3;
+    out.push({ time: 1700000000 + i * 60, open, high, low, close, volume: 100 + i });
+    price = close;
+  }
+  return out;
+}
+
+function write(file, content) {
+  ensureDir(path.dirname(file));
+  fs.writeFileSync(file, content);
+  console.log(file);
+}
+
+function templateIndicator(name) {
+  const safe = name.replace(/[^a-zA-Z0-9 _-]/g, '').trim() || 'My Indicator';
+  return `/**
+ * Pure JavaScript Algocdk indicator (no TypeScript).
+ * VS Code autocomplete: types come from ../algocdk.d.ts + jsconfig.json.
+ */
+
+/** @type {import('../algocdk').AlgocdkIndicator} */
+const indicator = {
+  name: ${JSON.stringify(safe)},
+  description: 'Custom indicator built for Algocdk.',
+  version: '1.0.0',
+  window: 1, // 1 = main chart overlay, 2 = separate pane
+  color: '#00E5FF',
+  lineWidth: 2,
+  defaultParams: { period: 14 },
+
+  /**
+   * @param {import('../algocdk').Candle[]} data
+   * @param {import('../algocdk').IndicatorParams} params
+   * @returns {(number|null)[]}
+   */
+  calculate(data, params) {
+    const period = Math.max(1, Number(params.period || 14));
+    const out = new Array(data.length).fill(null);
+    let sum = 0;
+    for (let i = 0; i < data.length; i++) {
+      sum += Number(data[i].close);
+      if (i >= period) sum -= Number(data[i - period].close);
+      if (i >= period - 1) out[i] = sum / period;
+    }
+    return out;
+  }
+};
+
+export default indicator;
+`;
+}
+
+function templateTest(name) {
+  return `import test from 'node:test';
+import assert from 'node:assert/strict';
+import indicator from '../src/indicator.js';
+
+function makeCandles(n = 40) {
+  return Array.from({ length: n }, (_, i) => ({ time: 1700000000 + i * 60, open: i + 1, high: i + 2, low: i, close: i + 1, volume: 1 }));
+}
+
+test(${JSON.stringify(name + ' has required fields')}, () => {
+  assert.equal(typeof indicator.name, 'string');
+  assert.equal(typeof indicator.calculate, 'function');
+  assert.ok(indicator.window === 1 || indicator.window === 2);
+});
+
+test(${JSON.stringify(name + ' calculate() returns aligned array')}, () => {
+  const candles = makeCandles();
+  const out = indicator.calculate(candles, { ...(indicator.defaultParams || {}), period: 5 });
+  assert.equal(out.length, candles.length);
+  assert.equal(out[3], null);
+  assert.equal(out[4], 3);
+});
+`;
+}
+
+function templateReadme(name) {
+  return `# ${name}
+
+Pure-JavaScript Algocdk indicator project (no TypeScript).
+
+## 1. Install the Algocdk Indicator Framework (one time)
+You need Node.js 18+ and VS Code.
+
+\`\`\`bash
+# install from the Algocdk framework folder
+npm install -g /path/to/algocdk-indicator-sdk
+# or if you have the Algocdk repo:
+npm install -g /path/to/algocdk/tools/algocdk-indicator
+\`\`\`
+
+After install, the \`algocdk\` command is available.
+
+## 2. Open in VS Code (autocomplete enabled)
+\`\`\`bash
+code .
+\`\`\`
+Autocomplete works automatically from \`algocdk.d.ts\` + \`jsconfig.json\`.
+In \`src/indicator.js\` type \`data[0].\` or \`params.\` to see suggestions.
+
+## 3. Edit
+- \`src/indicator.js\` — your indicator (pure JS).
+
+## 4. Build (produces pure JS for Algocdk)
+\`\`\`bash
+npm run validate
+npm run build
+\`\`\`
+Or directly:
+\`\`\`bash
+algocdk validate ./src/indicator.js
+algocdk build ./src/indicator.js --out ./dist
+\`\`\`
+
+Output: \`dist/*.algocdk.js\` (pure JavaScript).
+
+## 5. Load into Algocdk
+1. Open Algocdk chart -> Custom/My Indicators.
+2. Import/paste \`dist/*.algocdk.js\`.
+3. Set params and apply.
+
+The built file matches Algocdk runtime contract:
+\`{ name, window, color, defaultParams, calculate(data, params) }\`.
+`;
+}
+
+async function main() {
+  const [,, cmd, nameOrFile] = process.argv;
+  if (!cmd || cmd === '-h' || cmd === '--help') return usage();
+
+  if (cmd === 'create') {
+    const name = nameOrFile;
+    if (!name) { console.error('Missing indicator name'); process.exit(2); }
+    const dir = path.resolve(process.cwd(), arg('--dir', name.toLowerCase().replace(/[^a-z0-9]+/g, '-')));
+    const sdkDts = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../algocdk.d.ts');
+    write(path.join(dir, 'src/indicator.js'), templateIndicator(name));
+    write(path.join(dir, 'tests/indicator.test.mjs'), templateTest(name));
+    write(path.join(dir, 'README.md'), templateReadme(name));
+    write(path.join(dir, 'package.json'), JSON.stringify({
+      name: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      version: '1.0.0',
+      private: true,
+      type: 'module',
+      scripts: {
+        validate: 'algocdk validate ./src/indicator.js',
+        'test:smoke': 'algocdk test-smoke ./src/indicator.js',
+        build: 'algocdk build ./src/indicator.js --out ./dist',
+        info: 'algocdk info ./src/indicator.js'
+      }
+    }, null, 2) + '\n');
+    write(path.join(dir, 'algocdk.indicator.json'), JSON.stringify({ name, version: '1.0.0', entry: './src/indicator.js', engine: 'algocdk-indicator-sdk', runtime: 'pure-js' }, null, 2) + '\n');
+    write(path.join(dir, 'jsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'ES2022', moduleResolution: 'Bundler', checkJs: false, allowJs: true }, include: ['src/**/*.js', 'algocdk.d.ts'] }, null, 2) + '\n');
+    try {
+      if (fs.existsSync(sdkDts)) fs.copyFileSync(sdkDts, path.join(dir, 'algocdk.d.ts'));
+    } catch {}
+    console.log(`Created ${name} in ${dir}`);
+    return;
+  }
+
+  if (!nameOrFile) { usage(); process.exit(2); }
+  const file = nameOrFile;
+
+  if (cmd === 'info') {
+    const { def } = await loadIndicator(file);
+    console.log(JSON.stringify({ name: def.name, version: def.version, window: def.window, defaultParams: def.defaultParams, params: def.params?.map(p => ({ key: p.key, type: p.type, default: p.default })) }, null, 2));
+    return;
+  }
+
+  if (cmd === 'validate') {
+    const { def } = await loadIndicator(file);
+    const errors = [];
+    if (!def.name) errors.push('name missing');
+    if (typeof def.calculate !== 'function') errors.push('calculate missing');
+    if (!(def.window === 1 || def.window === 2)) errors.push('window must be 1 or 2');
+    if (def.defaultParams && typeof def.defaultParams !== 'object') errors.push('defaultParams must be object');
+    const candles = sampleCandles();
+    const ind = toAlgocdkIndicator(def);
+    const out = ind.calculate(candles, def.defaultParams || {});
+    if (!Array.isArray(out)) errors.push('calculate output must be array');
+    if (Array.isArray(out) && out.length !== candles.length) errors.push(`output length ${out.length} != candles length ${candles.length}`);
+    const src = def.calculate.toString();
+    for (const bad of ['fetch(', 'XMLHttpRequest', 'WebSocket', 'localStorage', 'document.', 'window.', 'process.env']) {
+      if (src.includes(bad)) errors.push(`calculate() contains disallowed API reference: ${bad}`);
+    }
+    if (errors.length) { console.error('INVALID'); for (const e of errors) console.error('- ' + e); process.exit(1); }
+    console.log('OK');
+    return;
+  }
+
+  if (cmd === 'build') {
+    const { def, full } = await loadIndicator(file);
+    const outDir = path.resolve(process.cwd(), arg('--out', 'dist'));
+    ensureDir(outDir);
+    const base = def.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'indicator';
+    const bundle = toWorkerSource(def);
+    const jsPath = path.join(outDir, `${base}.algocdk.js`);
+    const metaPath = path.join(outDir, `${base}.manifest.json`);
+    fs.writeFileSync(jsPath, bundle + '\n');
+    fs.writeFileSync(metaPath, JSON.stringify({ name: def.name, version: def.version, window: def.window, defaultParams: def.defaultParams, paramLabels: def.paramLabels || {}, paramMeta: def.paramMeta || {}, source: path.basename(full), format: 'algocdk-indicator-object-v1', runtime: 'pure-js' }, null, 2) + '\n');
+    console.log(jsPath);
+    console.log(metaPath);
+    return;
+  }
+
+  if (cmd === 'test-smoke') {
+    const { def } = await loadIndicator(file);
+    const candles = sampleCandles();
+    const res = runHistorical(def, candles, def.defaultParams || {});
+    const arr = res.output;
+    const nonNull = arr.filter(v => v !== null).length;
+    console.log(JSON.stringify({ name: res.indicator.name, bars: arr.length, nonNull, firstNonNull: arr.find(v => v !== null) ?? null, last: arr[arr.length - 1] ?? null }));
+    return;
+  }
+
+  usage();
+  process.exit(2);
+}
+
+main().catch(err => { console.error(err.message || err); process.exit(1); });
