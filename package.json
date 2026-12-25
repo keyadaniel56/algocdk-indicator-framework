@@ -1,0 +1,42 @@
+{
+  "name": "@algocdk/indicator-sdk",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Standalone Algocdk indicator development framework (pure-JS output, SDK/CLI/adapters).",
+  "bin": {
+    "algocdk": "./bin/algocdk.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./sdk": "./src/sdk/index.mjs",
+    "./adapter": "./src/adapter/algocdk.mjs",
+    "./engine": "./src/engine/index.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "validate:examples": "node ./bin/algocdk.mjs validate examples/sma-overlay.indicator.mjs",
+    "build:examples": "node ./bin/algocdk.mjs build examples/sma-overlay.indicator.mjs --out dist"
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "bin",
+    "src",
+    "examples",
+    "templates",
+    "index.d.ts",
+    "algocdk.d.ts",
+    "jsconfig.json",
+    "README.md",
+    "QUICKSTART.md",
+    "INSTALL.md"
+  ],
+  "keywords": [
+    "algocdk",
+    "indicator",
+    "trading",
+    "technical-analysis",
+    "sdk"
+  ],
+  "license": "UNLICENSED"
+}
