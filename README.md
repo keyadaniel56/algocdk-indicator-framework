@@ -17,8 +17,12 @@ This toolkit gives you:
 
 ## Install (one time)
 
+### Option A — clone and install (recommended)
+
 ```bash
-npm install -g git+https://github.com/keyadaniel56/algocdk-indicator-framework.git
+git clone https://github.com/keyadaniel56/algocdk-indicator-framework.git
+cd algocdk-indicator-framework
+npm install -g .
 ```
 
 Verify installation:
@@ -27,7 +31,21 @@ Verify installation:
 algocdk --help
 ```
 
-If `algocdk` is not found after install, restart your terminal (or use the no-global-install option below).
+### Option B — install from GitHub tarball
+
+```bash
+npm install -g https://github.com/keyadaniel56/algocdk-indicator-framework/archive/refs/heads/main.tar.gz
+```
+
+### Option C — no global install
+
+```bash
+git clone https://github.com/keyadaniel56/algocdk-indicator-framework.git
+cd algocdk-indicator-framework
+node ./bin/algocdk.mjs --help
+```
+
+> If you see `npm error EALLOWGIT` / "Fetching packages of type \"git\" have been disabled", use **Option A** or **Option B** (do not use `npm install -g git+https://...`).
 
 ## Quick start
 
@@ -162,24 +180,9 @@ my-sma/
     indicator.test.mjs
 ```
 
-## No global install option
-
-If you don't want to install globally, clone the repo and run the CLI with Node:
-
-```bash
-git clone https://github.com/keyadaniel56/algocdk-indicator-framework.git
-cd algocdk-indicator-framework
-node ./bin/algocdk.mjs create my-sma --dir ../my-sma
-```
-
-Then build with:
-
-```bash
-node /path/to/algocdk-indicator-framework/bin/algocdk.mjs build ./src/indicator.js --out ./dist
-```
-
 ## Troubleshooting
 
+- **`EALLOWGIT` / git packages disabled**: use `git clone ... && npm install -g .` (Option A) or the tarball URL (Option B).
 - **`algocdk: command not found`**: reinstall globally, then restart terminal.
 - **Autocomplete not showing**: make sure you opened the project folder in VS Code (the folder containing `jsconfig.json` and `algocdk.d.ts`).
 - **Indicator not showing in Algocdk**: confirm you imported the built file from `dist/*.algocdk.js` (not `src/indicator.js`).

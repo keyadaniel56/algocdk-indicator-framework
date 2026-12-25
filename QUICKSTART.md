@@ -3,9 +3,13 @@
 ## 1. Install
 
 ```bash
-npm install -g git+https://github.com/keyadaniel56/algocdk-indicator-framework.git
+git clone https://github.com/keyadaniel56/algocdk-indicator-framework.git
+cd algocdk-indicator-framework
+npm install -g .
 algocdk --help
 ```
+
+If npm blocks `git+https://` installs (`EALLOWGIT`), use the clone method above.
 
 ## 2. Create a new indicator
 

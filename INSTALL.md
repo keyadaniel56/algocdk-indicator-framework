@@ -10,10 +10,12 @@ This guide explains how to install and use the Algocdk Indicator SDK on your com
   Check: `npm -v`
 - **VS Code** (recommended for autocomplete)
 
-## Option A — Install globally from Git (recommended)
+## Option A — Clone and install globally (recommended)
 
 ```bash
-npm install -g git+https://github.com/keyadaniel56/algocdk-indicator-framework.git
+git clone https://github.com/keyadaniel56/algocdk-indicator-framework.git
+cd algocdk-indicator-framework
+npm install -g .
 ```
 
 Verify:
@@ -24,12 +26,10 @@ algocdk --help
 
 If the command is not found, restart your terminal and try again.
 
-## Option B — Install from a local clone
+## Option B — Install from GitHub tarball
 
 ```bash
-git clone https://github.com/keyadaniel56/algocdk-indicator-framework.git
-cd algocdk-indicator-framework
-npm install -g .
+npm install -g https://github.com/keyadaniel56/algocdk-indicator-framework/archive/refs/heads/main.tar.gz
 ```
 
 Verify:
@@ -53,6 +53,11 @@ Example:
 ```bash
 node ./bin/algocdk.mjs create my-sma --dir ../my-sma
 ```
+
+## Why not `npm install -g git+https://...`?
+
+Some npm setups disable Git package installs (`EALLOWGIT`).  
+Use Option A or B instead.
 
 ## Create your first indicator
 
@@ -108,6 +113,9 @@ Output:
 - Restart terminal
 - Confirm Node/npm are installed (`node -v`, `npm -v`)
 - Use Option C (run with `node .../bin/algocdk.mjs`)
+
+### `EALLOWGIT` / Git packages disabled
+- Use Option A (`git clone` + `npm install -g .`) or Option B (tarball URL)
 
 ### Autocomplete does not appear in VS Code
 - Make sure you opened the **project folder** (not just the file)
