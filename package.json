@@ -38,5 +38,13 @@
     "technical-analysis",
     "sdk"
   ],
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/keyadaniel56/algocdk-indicator-framework.git"
+  },
+  "bugs": {
+    "url": "https://github.com/keyadaniel56/algocdk-indicator-framework/issues"
+  },
+  "homepage": "https://github.com/keyadaniel56/algocdk-indicator-framework#readme"
 }

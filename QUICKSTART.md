@@ -1,33 +1,55 @@
-# Quickstart (End User)
+# Quick Start
 
 ## 1. Install
-```bash
-cd /path/to/algocdk/tools/algocdk-indicator
-npm install -g .
-```
-Verify: `algocdk --help`
 
-## 2. Create project
+```bash
+npm install -g git+https://github.com/keyadaniel56/algocdk-indicator-framework.git
+algocdk --help
+```
+
+## 2. Create a new indicator
+
 ```bash
 algocdk create my-sma --dir ./my-sma
 cd my-sma
 code .
 ```
 
-## 3. Edit
-Open `src/indicator.js`. VS Code autocomplete is built in (no extension).
-- `data[0].close` / `open` / `high` / `low` / `time`
-- `params.period`
-- indicator fields (`name`, `window`, `calculate`, ...)
+## 3. Edit `src/indicator.js`
 
-## 4. Build pure JS for Algocdk
+Write your indicator in pure JavaScript.  
+VS Code autocomplete works automatically (from `algocdk.d.ts` + `jsconfig.json`).
+
+## 4. Build
+
 ```bash
 algocdk validate ./src/indicator.js
 algocdk build ./src/indicator.js --out ./dist
 ```
 
 ## 5. Load in Algocdk
-Import/paste `dist/*.algocdk.js` into Algocdk Custom/My Indicators.
 
-That file is pure JavaScript and uses Algocdk's native contract:
-`calculate(data, params) -> array`.
+Import `dist/my-sma.algocdk.js` in Algocdk **Custom / My Indicators**.
+
+---
+
+### Indicator template (minimal)
+
+```js
+export default {
+  name: "My SMA",
+  window: 1,
+  defaultParams: { period: 14 },
+  calculate(data, params) {
+    const period = Math.max(1, Number(params.period || 14));
+    const out = new Array(data.length).fill(null);
+    let sum = 0;
+    for (let i = 0; i < data.length; i++) {
+      sum += Number(data[i].close);
+      if (i >= period) sum -= Number(data[i - period].close);
+      if (i >= period - 1) out[i] = sum / period;
+    }
+    return out;
+  }
+};
+```

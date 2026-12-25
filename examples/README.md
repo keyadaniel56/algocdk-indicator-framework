@@ -1,14 +1,13 @@
-# Examples (pure JavaScript)
+# Examples (Pure JavaScript)
 
-- `sma-overlay.indicator.mjs` — SDK-style `calculate({ candles, params, lib })`
-- `native-sma.indicator.mjs` — native Algocdk style `calculate(data, params)` (recommended for Algocdk users)
+- `native-sma.indicator.mjs` — native Algocdk format (`calculate(data, params)`) **recommended**
+- `sma-overlay.indicator.mjs` — SDK-style format (`calculate({ candles, params, lib })`)
 
-Build either example to a pure-JS Algocdk bundle:
+## Validate/build examples
 
 ```bash
-cd tools/algocdk-indicator
 node ./bin/algocdk.mjs validate ./examples/native-sma.indicator.mjs
 node ./bin/algocdk.mjs build ./examples/native-sma.indicator.mjs --out ./dist
 ```
 
-The built `dist/*.algocdk.js` is pure JavaScript and can be loaded by Algocdk's existing custom indicator runtime.
+The built `dist/*.algocdk.js` file is pure JavaScript and can be loaded into Algocdk.

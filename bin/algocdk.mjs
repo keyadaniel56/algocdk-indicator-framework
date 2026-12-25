@@ -127,48 +127,27 @@ function templateReadme(name) {
 
 Pure-JavaScript Algocdk indicator project (no TypeScript).
 
-## 1. Install the Algocdk Indicator Framework (one time)
-You need Node.js 18+ and VS Code.
-
-\`\`\`bash
-# install from the Algocdk framework folder
-npm install -g /path/to/algocdk-indicator-sdk
-# or if you have the Algocdk repo:
-npm install -g /path/to/algocdk/tools/algocdk-indicator
-\`\`\`
-
-After install, the \`algocdk\` command is available.
-
-## 2. Open in VS Code (autocomplete enabled)
+## 1. Open in VS Code
 \`\`\`bash
 code .
 \`\`\`
-Autocomplete works automatically from \`algocdk.d.ts\` + \`jsconfig.json\`.
-In \`src/indicator.js\` type \`data[0].\` or \`params.\` to see suggestions.
 
-## 3. Edit
-- \`src/indicator.js\` — your indicator (pure JS).
+## 2. Edit
+Edit \`src/indicator.js\`. Autocomplete works automatically via \`algocdk.d.ts\` + \`jsconfig.json\`.
 
-## 4. Build (produces pure JS for Algocdk)
-\`\`\`bash
-npm run validate
-npm run build
-\`\`\`
-Or directly:
+## 3. Validate and build
 \`\`\`bash
 algocdk validate ./src/indicator.js
 algocdk build ./src/indicator.js --out ./dist
 \`\`\`
 
-Output: \`dist/*.algocdk.js\` (pure JavaScript).
+## 4. Load in Algocdk
+Import \`dist/*.algocdk.js\` in Algocdk **Custom / My Indicators**.
 
-## 5. Load into Algocdk
-1. Open Algocdk chart -> Custom/My Indicators.
-2. Import/paste \`dist/*.algocdk.js\`.
-3. Set params and apply.
-
-The built file matches Algocdk runtime contract:
-\`{ name, window, color, defaultParams, calculate(data, params) }\`.
+## Notes
+- Runtime format is pure JavaScript.
+- \`calculate(data, params)\` must return an array with the same length as \`data\`.
+- Use \`null\` for warmup bars.
 `;
 }
 

@@ -1,46 +1,29 @@
-# My SMA
+# My SMA (Demo)
 
-Pure-JavaScript Algocdk indicator project (no TypeScript).
+This is a ready-to-open demo project for the Algocdk Indicator SDK.
 
-## 1. Install the Algocdk Indicator Framework (one time)
-You need Node.js 18+ and VS Code.
+## 1. Open in VS Code
 
-```bash
-# install from the Algocdk framework folder
-npm install -g /path/to/algocdk-indicator-sdk
-# or if you have the Algocdk repo:
-npm install -g /path/to/algocdk/tools/algocdk-indicator
-```
-
-After install, the `algocdk` command is available.
-
-## 2. Open in VS Code (autocomplete enabled)
 ```bash
 code .
 ```
+
+## 2. Autocomplete
+
 Autocomplete works automatically from `algocdk.d.ts` + `jsconfig.json`.
-In `src/indicator.js` type `data[0].` or `params.` to see suggestions.
+Open `src/indicator.js` and try typing `data[0].` or `params.`.
 
-## 3. Edit
-- `src/indicator.js` — your indicator (pure JS).
+## 3. Build (pure JS for Algocdk)
 
-## 4. Build (produces pure JS for Algocdk)
 ```bash
 npm run validate
 npm run build
 ```
-Or directly:
-```bash
-algocdk validate ./src/indicator.js
-algocdk build ./src/indicator.js --out ./dist
-```
 
-Output: `dist/*.algocdk.js` (pure JavaScript).
+This generates:
+- `dist/my-sma.algocdk.js`
+- `dist/my-sma.manifest.json`
 
-## 5. Load into Algocdk
-1. Open Algocdk chart -> Custom/My Indicators.
-2. Import/paste `dist/*.algocdk.js`.
-3. Set params and apply.
+## 4. Load in Algocdk
 
-The built file matches Algocdk runtime contract:
-`{ name, window, color, defaultParams, calculate(data, params) }`.
+Import `dist/my-sma.algocdk.js` in Algocdk **Custom / My Indicators**.

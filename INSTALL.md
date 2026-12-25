@@ -1,70 +1,120 @@
-# Install & Use (for end users)
+# Installation Guide
 
-This framework is for Algocdk users who want to build custom indicators in **pure JavaScript** (no TypeScript).
+This guide explains how to install and use the Algocdk Indicator SDK on your computer.
 
 ## Requirements
-- Node.js 18+ (`node -v`)
-- VS Code (recommended, for autocomplete)
 
-## Install (one time)
+- **Node.js 18 or newer**  
+  Check: `node -v`
+- **npm** (installed with Node.js)  
+  Check: `npm -v`
+- **VS Code** (recommended for autocomplete)
 
-### Option A — install from a local copy/folder (recommended for now)
+## Option A — Install globally from Git (recommended)
+
 ```bash
-npm install -g ./tools/algocdk-indicator
-```
-Or if you received the framework folder:
-```bash
-npm install -g /path/to/algocdk-indicator
+npm install -g git+https://github.com/keyadaniel56/algocdk-indicator-framework.git
 ```
 
 Verify:
+
 ```bash
 algocdk --help
 ```
 
-### Option B — no global install (works immediately)
-Use Node directly:
+If the command is not found, restart your terminal and try again.
+
+## Option B — Install from a local clone
+
 ```bash
-node /path/to/algocdk-indicator/bin/algocdk.mjs --help
+git clone https://github.com/keyadaniel56/algocdk-indicator-framework.git
+cd algocdk-indicator-framework
+npm install -g .
+```
+
+Verify:
+
+```bash
+algocdk --help
+```
+
+## Option C — No global install
+
+You can run the CLI directly with Node:
+
+```bash
+git clone https://github.com/keyadaniel56/algocdk-indicator-framework.git
+cd algocdk-indicator-framework
+node ./bin/algocdk.mjs --help
+```
+
+Example:
+
+```bash
+node ./bin/algocdk.mjs create my-sma --dir ../my-sma
 ```
 
 ## Create your first indicator
+
 ```bash
 algocdk create my-sma --dir ./my-sma
 cd my-sma
 code .
 ```
 
-What you get:
-- `src/indicator.js` — pure JS indicator (edit this)
-- `algocdk.d.ts` + `jsconfig.json` — VS Code autocomplete/intellisense
-- `README.md`
+This creates a project with:
+- `src/indicator.js` — your indicator code (pure JavaScript)
+- `algocdk.d.ts` — type definitions for autocomplete
+- `jsconfig.json` — VS Code IntelliSense settings
+- `README.md` — project instructions
 
-## Autocomplete in VS Code
-No extension required. Open the project folder in VS Code and edit `src/indicator.js`.
-You get suggestions for:
-- candle fields: `data[0].open/high/low/close/time/volume`
-- params/defaultParams
-- indicator shape: `name/window/color/calculate(...)`
+## VS Code autocomplete
 
-## Build pure JS for Algocdk
+No extension is required.
+
+1. Open the generated project folder in VS Code (`code .`)
+2. Open `src/indicator.js`
+3. Start typing
+
+You should get suggestions for:
+- candle fields (`open`, `high`, `low`, `close`, `time`, `volume`)
+- params (`params.period`, etc.)
+- indicator fields (`name`, `window`, `calculate`, ...)
+
+## Build a pure-JS bundle for Algocdk
+
+From your indicator project folder:
+
 ```bash
 algocdk validate ./src/indicator.js
 algocdk build ./src/indicator.js --out ./dist
 ```
-Output: `dist/*.algocdk.js` (pure JavaScript IIFE).
+
+Output:
+- `dist/*.algocdk.js` (pure JavaScript bundle for Algocdk)
+- `dist/*.manifest.json`
 
 ## Load into Algocdk
+
 1. Open Algocdk chart.
-2. Open Custom/My Indicators.
-3. Import/paste `dist/*.algocdk.js`.
-4. Apply indicator.
+2. Open **Custom / My Indicators**.
+3. Import or paste `dist/*.algocdk.js`.
+4. Apply the indicator.
 
-The bundle matches Algocdk runtime contract: `calculate(data, params)`.
+## Troubleshooting
 
-## If `algocdk` command not found
-Use `npx`/node directly:
-```bash
-node /path/to/algocdk-indicator/bin/algocdk.mjs create my-sma --dir ./my-sma
-```
-Or re-open terminal after `npm install -g`.
+### `algocdk: command not found`
+- Run the install command again
+- Restart terminal
+- Confirm Node/npm are installed (`node -v`, `npm -v`)
+- Use Option C (run with `node .../bin/algocdk.mjs`)
+
+### Autocomplete does not appear in VS Code
+- Make sure you opened the **project folder** (not just the file)
+- Confirm `jsconfig.json` and `algocdk.d.ts` exist in the project
+- Make sure the file is `src/indicator.js`
+
+### Build works but indicator does not load in Algocdk
+- Import the built file from `dist/*.algocdk.js` (not `src/indicator.js`)
+- Make sure `calculate(data, params)` returns an array with the same length as `data`
+- Use `null` for warmup values
