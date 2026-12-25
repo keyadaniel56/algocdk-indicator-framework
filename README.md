@@ -17,12 +17,8 @@ This toolkit gives you:
 
 ## Install (one time)
 
-### Option A — clone and install (recommended)
-
 ```bash
-git clone https://github.com/keyadaniel56/algocdk-indicator-framework.git
-cd algocdk-indicator-framework
-npm install -g .
+npm install -g https://github.com/keyadaniel56/algocdk-indicator-framework/releases/download/v0.1.0/algocdk-indicator-sdk-0.1.0.tgz
 ```
 
 Verify installation:
@@ -30,22 +26,6 @@ Verify installation:
 ```bash
 algocdk --help
 ```
-
-### Option B — install from GitHub tarball
-
-```bash
-npm install -g https://github.com/keyadaniel56/algocdk-indicator-framework/archive/refs/heads/main.tar.gz
-```
-
-### Option C — no global install
-
-```bash
-git clone https://github.com/keyadaniel56/algocdk-indicator-framework.git
-cd algocdk-indicator-framework
-node ./bin/algocdk.mjs --help
-```
-
-> If you see `npm error EALLOWGIT` / "Fetching packages of type \"git\" have been disabled", use **Option A** or **Option B** (do not use `npm install -g git+https://...`).
 
 ## Quick start
 
@@ -182,15 +162,10 @@ my-sma/
 
 ## Troubleshooting
 
-- **`EALLOWGIT` / git packages disabled**: use `git clone ... && npm install -g .` (Option A) or the tarball URL (Option B).
-- **`algocdk: command not found`**: reinstall globally, then restart terminal.
+- **`algocdk: command not found`**: reinstall, then restart terminal.
 - **Autocomplete not showing**: make sure you opened the project folder in VS Code (the folder containing `jsconfig.json` and `algocdk.d.ts`).
 - **Indicator not showing in Algocdk**: confirm you imported the built file from `dist/*.algocdk.js` (not `src/indicator.js`).
 - **Build fails validation**: ensure `calculate` returns an array with the same length as `data`.
-
-## Demo
-
-A ready-to-open demo project is included in [`demo-my-sma/`](./demo-my-sma/).
 
 ## Documentation
 
@@ -200,4 +175,4 @@ A ready-to-open demo project is included in [`demo-my-sma/`](./demo-my-sma/).
 
 ## License
 
-UNLICENSED (project license can be updated by repository owner).
+UNLICENSED.

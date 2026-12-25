@@ -1,5 +1,5 @@
 {
-  "name": "@algocdk/indicator-sdk",
+  "name": "algocdk-indicator-sdk",
   "version": "0.1.0",
   "private": false,
   "type": "module",
@@ -22,14 +22,13 @@
   "files": [
     "bin",
     "src",
-    "examples",
-    "templates",
     "index.d.ts",
     "algocdk.d.ts",
     "jsconfig.json",
     "README.md",
     "QUICKSTART.md",
-    "INSTALL.md"
+    "INSTALL.md",
+    "LICENSE"
   ],
   "keywords": [
     "algocdk",
@@ -46,5 +45,8 @@
   "bugs": {
     "url": "https://github.com/keyadaniel56/algocdk-indicator-framework/issues"
   },
-  "homepage": "https://github.com/keyadaniel56/algocdk-indicator-framework#readme"
+  "homepage": "https://github.com/keyadaniel56/algocdk-indicator-framework#readme",
+  "publishConfig": {
+    "access": "public"
+  }
 }
