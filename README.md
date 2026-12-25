@@ -80,7 +80,10 @@ const indicator = {
 export default indicator;
 ```
 
-### 4. Validate and build
+### 4. Build / use
+
+The project is created with a ready-to-load bundle in `dist/` (the default SMA works out of the box).
+After you edit `src/indicator.js`, rebuild:
 
 ```bash
 algocdk validate ./src/indicator.js

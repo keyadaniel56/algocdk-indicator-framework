@@ -180,6 +180,19 @@ async function main() {
     try {
       if (fs.existsSync(sdkDts)) fs.copyFileSync(sdkDts, path.join(dir, 'algocdk.d.ts'));
     } catch {}
+    // Build a ready-to-load Algocdk bundle so the default indicator works immediately.
+    try {
+      const def = (await import(pathToFileURL(path.join(dir, 'src/indicator.js')).href)).default;
+      const outDir = path.join(dir, 'dist');
+      ensureDir(outDir);
+      const base = (def.name || name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'indicator';
+      fs.writeFileSync(path.join(outDir, `${base}.algocdk.js`), toWorkerSource(def) + '\n');
+      fs.writeFileSync(path.join(outDir, `${base}.manifest.json`), JSON.stringify({ name: def.name, version: def.version, window: def.window, defaultParams: def.defaultParams, source: 'src/indicator.js', format: 'algocdk-indicator-object-v1', runtime: 'pure-js' }, null, 2) + '\n');
+      console.log(path.join(outDir, `${base}.algocdk.js`));
+      console.log(path.join(outDir, `${base}.manifest.json`));
+    } catch (e) {
+      console.error('Warning: could not prebuild dist bundle:', e.message || e);
+    }
     console.log(`Created ${name} in ${dir}`);
     return;
   }

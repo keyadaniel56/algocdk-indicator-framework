@@ -1,6 +1,6 @@
 {
   "name": "algocdk-indicator-sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": false,
   "type": "module",
   "description": "Standalone Algocdk indicator development framework (pure-JS output, SDK/CLI/adapters).",
