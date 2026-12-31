@@ -12,7 +12,7 @@ Download the release package, then install it locally:
 
 ```bash
 curl -L -O https://github.com/keyadaniel56/algocdk-indicator-framework/releases/download/v0.1.1/algocdk-indicator-sdk-0.1.1.tgz
-npm install -g ./algocdk-indicator-sdk-0.1.0.tgz
+npm install -g ./algocdk-indicator-sdk-0.1.1.tgz
 ```
 
 Verify:
@@ -20,6 +20,14 @@ Verify:
 ```bash
 algocdk --help
 ```
+
+## Update
+
+```bash
+algocdk update
+```
+
+Use `algocdk update --check` to see if a newer release is available without installing.
 
 > This avoids `git+https://` and remote-URL npm installs, which are blocked on some systems (`EALLOWGIT` / `EALLOWREMOTE`).
 

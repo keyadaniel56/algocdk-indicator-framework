@@ -1,9 +1,19 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
+import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { toAlgocdkIndicator, toWorkerSource } from '../src/adapter/algocdk.mjs';
 import { runHistorical } from '../src/engine/index.mjs';
+
+const PKG_REPO = 'keyadaniel56/algocdk-indicator-framework';
+const PKG_NAME = '@algocdk/indicator-sdk';
+
+function pkgMeta() {
+  const p = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../package.json');
+  return JSON.parse(fs.readFileSync(p, 'utf8'));
+}
 
 function usage() {
   console.log(`algocdk <command> [args]
@@ -14,11 +24,14 @@ Commands:
   validate <indicator.js|.mjs>     Validate Algocdk compatibility
   build <indicator.js|.mjs> --out <dir>  Build pure-JS Algocdk bundle
   test-smoke <indicator.js|.mjs>   Run deterministic smoke calculation
+  update [--check]                 Update algocdk CLI to the latest release
+  version                          Print installed version
 
 Examples:
-  node bin/algocdk.mjs create my-sma --dir ./my-sma
-  node bin/algocdk.mjs validate ./my-sma/src/indicator.js
-  node bin/algocdk.mjs build ./my-sma/src/indicator.js --out ./my-sma/dist`);
+  algocdk create my-sma --dir ./my-sma
+  algocdk validate ./my-sma/src/indicator.js
+  algocdk build ./my-sma/src/indicator.js --out ./my-sma/dist
+  algocdk update`);
 }
 
 function arg(name, fallback = null) {
@@ -151,9 +164,92 @@ Import \`dist/*.algocdk.js\` in Algocdk **Custom / My Indicators**.
 `;
 }
 
+function parseVersion(v) {
+  const m = String(v || '').trim().replace(/^v/, '').match(/^(\d+)\.(\d+)\.(\d+)/);
+  if (!m) return null;
+  return m.slice(1).map(Number);
+}
+
+function cmpVersion(a, b) {
+  const pa = parseVersion(a); const pb = parseVersion(b);
+  if (!pa || !pb) return null;
+  for (let i = 0; i < 3; i++) { if (pa[i] !== pb[i]) return pa[i] > pb[i] ? 1 : -1; }
+  return 0;
+}
+
+async function fetchLatestRelease() {
+  const url = `https://api.github.com/repos/${PKG_REPO}/releases/latest`;
+  const res = await fetch(url, {
+    headers: { 'User-Agent': 'algocdk-cli', 'Accept': 'application/vnd.github+json' }
+  });
+  if (!res.ok) throw new Error(`Failed to check latest release (${res.status})`);
+  const rel = await res.json();
+  const tag = rel.tag_name || rel.name || '';
+  const version = String(tag).replace(/^v/, '');
+  const asset = (rel.assets || []).find(a => typeof a.name === 'string' && a.name.endsWith('.tgz') && a.name.includes('algocdk-indicator-sdk'));
+  if (!version) throw new Error('Latest release has no version tag');
+  if (!asset?.browser_download_url) throw new Error(`Latest release ${tag} has no .tgz asset`);
+  return { version, tag, assetName: asset.name, assetUrl: asset.browser_download_url };
+}
+
+function runNpmInstall(target) {
+  const npmExec = process.env.npm_execpath;
+  const cmd = npmExec ? process.execPath : 'npm';
+  const args = npmExec ? [npmExec, 'install', '-g', target] : ['install', '-g', target];
+  const r = spawnSync(cmd, args, { stdio: 'inherit' });
+  if (r.error) throw r.error;
+  if (r.status !== 0) throw new Error(`npm install failed (exit ${r.status})`);
+}
+
+async function downloadToTemp(url, filename) {
+  const res = await fetch(url, { headers: { 'User-Agent': 'algocdk-cli' } });
+  if (!res.ok) throw new Error(`Failed to download release asset (${res.status})`);
+  const buf = Buffer.from(await res.arrayBuffer());
+  const dest = path.join(os.tmpdir(), filename);
+  fs.writeFileSync(dest, buf);
+  return dest;
+}
+
+async function cmdUpdate() {
+  const checkOnly = process.argv.includes('--check');
+  const local = pkgMeta();
+  const latest = await fetchLatestRelease();
+  const cmp = cmpVersion(local.version, latest.version);
+  if (cmp === 0) {
+    console.log(`algocdk is up to date (v${local.version}).`);
+    return;
+  }
+  if (cmp > 0) {
+    console.log(`Installed version (v${local.version}) is newer than latest release (v${latest.version}).`);
+    return;
+  }
+  console.log(`Update available: v${local.version} -> v${latest.version}`);
+  if (checkOnly) {
+    console.log(`Run: algocdk update`);
+    return;
+  }
+  console.log(`Downloading ${latest.assetName}...`);
+  const tarball = await downloadToTemp(latest.assetUrl, latest.assetName);
+  try {
+    console.log(`Installing ${PKG_NAME}@${latest.version}...`);
+    runNpmInstall(tarball);
+  } finally {
+    try { fs.unlinkSync(tarball); } catch {}
+  }
+  console.log(`Updated algocdk to v${latest.version}.`);
+}
+
 async function main() {
   const [,, cmd, nameOrFile] = process.argv;
   if (!cmd || cmd === '-h' || cmd === '--help') return usage();
+  if (cmd === 'version' || cmd === '--version' || cmd === '-v') {
+    console.log(pkgMeta().version);
+    return;
+  }
+  if (cmd === 'update') {
+    await cmdUpdate();
+    return;
+  }
 
   if (cmd === 'create') {
     const name = nameOrFile;

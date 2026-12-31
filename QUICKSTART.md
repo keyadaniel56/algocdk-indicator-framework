@@ -4,8 +4,14 @@
 
 ```bash
 curl -L -O https://github.com/keyadaniel56/algocdk-indicator-framework/releases/download/v0.1.1/algocdk-indicator-sdk-0.1.1.tgz
-npm install -g ./algocdk-indicator-sdk-0.1.0.tgz
+npm install -g ./algocdk-indicator-sdk-0.1.1.tgz
 algocdk --help
+```
+
+## Update later
+
+```bash
+algocdk update
 ```
 
 ## 2. Create a new indicator
