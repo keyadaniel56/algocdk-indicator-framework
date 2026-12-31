@@ -199,10 +199,12 @@ async function fetchLatestRelease() {
   return { version, tag, assetName: asset.name, assetUrl: asset.browser_download_url };
 }
 
-function runNpmInstall(target) {
+function runNpmInstall(target, { ignoreScripts = false } = {}) {
   const npmExec = process.env.npm_execpath;
   const cmd = npmExec ? process.execPath : 'npm';
-  const args = npmExec ? [npmExec, 'install', '-g', target] : ['install', '-g', target];
+  const base = npmExec ? [npmExec, 'install', '-g'] : ['install', '-g'];
+  if (ignoreScripts) base.push('--ignore-scripts');
+  const args = [...base, target];
   const r = spawnSync(cmd, args, { stdio: 'inherit' });
   if (r.error) throw r.error;
   if (r.status !== 0) throw new Error(`npm install failed (exit ${r.status})`);
@@ -250,7 +252,7 @@ async function cmdUpdate() {
   const tarball = await downloadToTemp(latest.assetUrl, latest.assetName);
   try {
     console.log(`Installing ${PKG_NAME}@${latest.version}...`);
-    runNpmInstall(tarball);
+    runNpmInstall(tarball, { ignoreScripts: true });
   } finally {
     try { fs.unlinkSync(tarball); } catch {}
   }
