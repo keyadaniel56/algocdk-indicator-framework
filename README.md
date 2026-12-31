@@ -21,13 +21,25 @@ Download the release package and install it:
 
 ```bash
 curl -L -O https://github.com/keyadaniel56/algocdk-indicator-framework/releases/download/v0.1.1/algocdk-indicator-sdk-0.1.1.tgz
-npm install -g ./algocdk-indicator-sdk-0.1.0.tgz
+npm install -g ./algocdk-indicator-sdk-0.1.1.tgz
 ```
 
 Verify installation:
 
 ```bash
 algocdk --help
+```
+
+## Update
+
+```bash
+algocdk update
+```
+
+This checks the latest GitHub release and installs it. To only check:
+
+```bash
+algocdk update --check
 ```
 
 > If your npm blocks remote/git installs (`EALLOWREMOTE` / `EALLOWGIT`), this local `.tgz` install works.
@@ -151,6 +163,8 @@ algocdk validate <indicator.js>            # validate indicator contract
 algocdk test-smoke <indicator.js>          # run a quick sample calculation
 algocdk build <indicator.js> --out <dir>  # build pure-JS Algocdk bundle
 algocdk info <indicator.js>                # print indicator metadata
+algocdk update [--check]                   # update CLI to latest release
+algocdk version                            # print installed version
 ```
 
 ## Project structure (generated)
