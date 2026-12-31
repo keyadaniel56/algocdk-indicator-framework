@@ -3,8 +3,8 @@
 ## 1. Install
 
 ```bash
-curl -L -O https://github.com/keyadaniel56/algocdk-indicator-framework/releases/download/v0.1.4/algocdk-indicator-sdk-0.1.4.tgz
-npm install -g ./algocdk-indicator-sdk-0.1.4.tgz
+curl -L -O https://github.com/keyadaniel56/algocdk-indicator-framework/releases/download/v0.1.5/algocdk-indicator-sdk-0.1.5.tgz
+npm install -g ./algocdk-indicator-sdk-0.1.5.tgz
 algocdk --help
 ```
 
