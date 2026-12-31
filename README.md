@@ -96,7 +96,15 @@ const indicator = {
 export default indicator;
 ```
 
-### 4. Build / use
+### 4. Preview locally (dev mode)
+
+```bash
+algocdk dev ./src/indicator.js
+```
+
+Open the printed URL (default `http://127.0.0.1:4173`) to see your indicator plotted on sample candles in the browser. It auto-reloads when you save `src/indicator.js`. Optional: `--port 4173 --candles ./candles.json`.
+
+### 5. Build / use
 
 The project is created with a ready-to-load bundle in `dist/` (the default SMA works out of the box).
 After you edit `src/indicator.js`, rebuild:
@@ -113,7 +121,7 @@ dist/my-sma.algocdk.js
 dist/my-sma.manifest.json
 ```
 
-### 5. Load into Algocdk
+### 6. Load into Algocdk
 
 1. Open Algocdk chart.
 2. Open **Custom / My Indicators**.
@@ -163,6 +171,7 @@ export default {
 
 ```bash
 algocdk create <name> --dir <folder>      # create a new indicator project
+algocdk dev <indicator.js> [--port 4173]   # local browser preview + auto-reload
 algocdk validate <indicator.js>            # validate indicator contract
 algocdk test-smoke <indicator.js>          # run a quick sample calculation
 algocdk build <indicator.js> --out <dir>  # build pure-JS Algocdk bundle

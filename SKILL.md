@@ -100,6 +100,21 @@ Framework supports TWO styles; both are valid:
    - Good for reuse/helpers; adapter converts to Algocdk-native `calculate(data, params)`.
    - Build/validate the same way.
 
+
+
+## 4.1) Local preview (dev mode) — required for UX
+
+When a user is developing an indicator, give them a live local preview (do not make them upload to Algocdk just to see it):
+
+```bash
+algocdk dev ./src/indicator.js
+# optional: --port 4173 --candles ./candles.json
+```
+
+- Serves a local browser page (default `http://127.0.0.1:4173`) that plots candles + the indicator output.
+- Auto-rebuilds/reloads on file save (watches the indicator file/dir).
+- Uses the real adapter bundle (`toWorkerSource`/same `calculate(data, params)` contract) so behavior matches platform.
+- `draw()` is called if present; `getSignalAt()` support is surfaced. This is a preview (synthetic/sample candles) — final truth is still Algocdk chart load.
 ## 5) Checklist before finishing
 
 - [ ] `name` set; `window` correct (1 overlay / 2 pane)

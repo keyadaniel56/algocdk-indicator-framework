@@ -22,6 +22,7 @@ function usage() {
 
 Commands:
   create <name> [--dir <dir>]      Scaffold a pure-JS indicator project
+  dev <indicator.js|.mjs> [--port 4173]  Local browser preview + hot reload
   info <indicator.js|.mjs>         Show indicator metadata
   validate <indicator.js|.mjs>     Validate Algocdk compatibility
   build <indicator.js|.mjs> --out <dir>  Build pure-JS Algocdk bundle
@@ -32,6 +33,7 @@ Commands:
 
 Examples:
   algocdk create my-sma --dir ./my-sma
+  algocdk dev ./my-sma/src/indicator.js
   algocdk validate ./my-sma/src/indicator.js
   algocdk build ./my-sma/src/indicator.js --out ./my-sma/dist
   algocdk update`);
@@ -148,16 +150,22 @@ Pure-JavaScript Algocdk indicator project (no TypeScript).
 code .
 \`\`\`
 
-## 2. Edit
+## 2. Preview in browser (dev mode)
+\`\`\`bash
+algocdk dev ./src/indicator.js
+\`\`\`
+Then open the printed local URL (default: http://127.0.0.1:4173). Edits to \`src/indicator.js\` auto-reload.
+
+## 3. Edit
 Edit \`src/indicator.js\`. Autocomplete works automatically via \`algocdk.d.ts\` + \`jsconfig.json\`.
 
-## 3. Validate and build
+## 4. Validate and build
 \`\`\`bash
 algocdk validate ./src/indicator.js
 algocdk build ./src/indicator.js --out ./dist
 \`\`\`
 
-## 4. Load in Algocdk
+## 5. Load in Algocdk
 Import \`dist/*.algocdk.js\` in Algocdk **Custom / My Indicators**.
 
 ## Notes
@@ -291,6 +299,7 @@ async function main() {
       private: true,
       type: 'module',
       scripts: {
+        dev: 'algocdk dev ./src/indicator.js',
         validate: 'algocdk validate ./src/indicator.js',
         'test:smoke': 'algocdk test-smoke ./src/indicator.js',
         build: 'algocdk build ./src/indicator.js --out ./dist',
@@ -321,6 +330,17 @@ async function main() {
 
   if (!nameOrFile) { usage(); process.exit(2); }
   const file = nameOrFile;
+
+  if (cmd === 'dev') {
+    const { startDevServer } = await import('../src/dev/server.mjs');
+    const port = Number(arg('--port', process.env.PORT || 4173)) || 4173;
+    const candles = arg('--candles', null);
+    const { server } = await startDevServer({ file, port, candlesFile: candles });
+    const shutdown = () => { try { server.close(() => process.exit(0)); } catch { process.exit(0); } };
+    process.on('SIGINT', shutdown);
+    process.on('SIGTERM', shutdown);
+    await new Promise(() => {});
+  }
 
   if (cmd === 'info') {
     const { def } = await loadIndicator(file);

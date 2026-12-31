@@ -27,13 +27,20 @@ code .
 Write your indicator in pure JavaScript.  
 VS Code autocomplete works automatically (from `algocdk.d.ts` + `jsconfig.json`).
 
-## 4. Build
+## 4. Preview locally (dev mode)
+
+```bash
+algocdk dev ./src/indicator.js
+```
+Open the printed URL (default `http://127.0.0.1:4173`) to view the indicator on sample candles. It auto-reloads on save.
+
+## 5. Build
 
 ```bash
 algocdk validate ./src/indicator.js
 algocdk build ./src/indicator.js --out ./dist
 ```
 
-## 5. Load in Algocdk
+## 6. Load in Algocdk
 
 Import `dist/my-sma.algocdk.js` in Algocdk **Custom / My Indicators**.
