@@ -11,8 +11,8 @@
 Download the release package, then install it locally:
 
 ```bash
-curl -L -O https://github.com/keyadaniel56/algocdk-indicator-framework/releases/download/v0.1.2/algocdk-indicator-sdk-0.1.2.tgz
-npm install -g ./algocdk-indicator-sdk-0.1.2.tgz
+curl -L -O https://github.com/keyadaniel56/algocdk-indicator-framework/releases/download/v0.1.3/algocdk-indicator-sdk-0.1.3.tgz
+npm install -g ./algocdk-indicator-sdk-0.1.3.tgz
 ```
 
 Verify:

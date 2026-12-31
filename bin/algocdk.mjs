@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { toAlgocdkIndicator, toWorkerSource } from '../src/adapter/algocdk.mjs';
 import { runHistorical } from '../src/engine/index.mjs';
+import { banner } from '../src/cli/logo.mjs';
 
 const PKG_REPO = 'keyadaniel56/algocdk-indicator-framework';
 const PKG_NAME = '@algocdk/indicator-sdk';
@@ -16,7 +17,8 @@ function pkgMeta() {
 }
 
 function usage() {
-  console.log(`algocdk <command> [args]
+  console.log(banner());
+  console.log(`Usage: algocdk <command> [args]
 
 Commands:
   create <name> [--dir <dir>]      Scaffold a pure-JS indicator project
@@ -26,6 +28,7 @@ Commands:
   test-smoke <indicator.js|.mjs>   Run deterministic smoke calculation
   update [--check]                 Update algocdk CLI to the latest release
   version                          Print installed version
+  logo [--compact]                 Show Algocdk logo
 
 Examples:
   algocdk create my-sma --dir ./my-sma
@@ -252,6 +255,7 @@ async function cmdUpdate() {
     try { fs.unlinkSync(tarball); } catch {}
   }
   console.log(`Updated algocdk to v${latest.version}.`);
+  console.log(banner());
 }
 
 async function main() {
@@ -261,12 +265,17 @@ async function main() {
     console.log(pkgMeta().version);
     return;
   }
+  if (cmd === 'logo') {
+    console.log(banner({ compact: process.argv.includes('--compact'), columns: Number(arg('--cols', process.stdout.columns || 80)) }));
+    return;
+  }
   if (cmd === 'update') {
     await cmdUpdate();
     return;
   }
 
   if (cmd === 'create') {
+    console.log(banner());
     const name = nameOrFile;
     if (!name) { console.error('Missing indicator name'); process.exit(2); }
     const dir = path.resolve(process.cwd(), arg('--dir', name.toLowerCase().replace(/[^a-z0-9]+/g, '-')));
