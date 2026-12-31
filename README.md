@@ -65,6 +65,8 @@ code .
 
 Open `src/indicator.js`.
 
+> Existing indicator folder? Run `algocdk init ./your-indicator-folder` to add `AGENTS.md`, `SKILL.md`, and `algocdk.d.ts` so AI assistants follow the Algocdk contract.
+
 ### 3. Edit your indicator (pure JS)
 
 ```js
@@ -170,7 +172,8 @@ export default {
 ## CLI commands
 
 ```bash
-algocdk create <name> --dir <folder>      # create a new indicator project
+algocdk create <name> --dir <folder>      # create a new indicator project (includes AGENTS.md/SKILL.md)
+algocdk init [dir]                         # add AGENTS.md/SKILL.md/algocdk.d.ts to an existing folder
 algocdk dev <indicator.js> [--port 4173]   # local browser preview + auto-reload
 algocdk validate <indicator.js>            # validate indicator contract
 algocdk test-smoke <indicator.js>          # run a quick sample calculation

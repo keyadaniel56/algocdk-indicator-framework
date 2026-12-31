@@ -22,6 +22,8 @@ cd my-sma
 code .
 ```
 
+Already have an indicator folder? Run `algocdk init ./my-existing-indicator` to add `AGENTS.md`/`SKILL.md` so your AI follows the Algocdk rules.
+
 ## 3. Edit `src/indicator.js`
 
 Write your indicator in pure JavaScript.  

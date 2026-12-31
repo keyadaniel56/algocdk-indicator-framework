@@ -2,6 +2,18 @@
 
 Use this skill when creating or editing indicators for the **Algocdk platform** and/or the **algocdk-indicator-framework** in this workspace.
 
+## 0) Make the AI follow this (important)
+
+For a newly created project (`algocdk create`), the project folder already contains **`AGENTS.md`** and **`SKILL.md`** — tell the AI: "Read AGENTS.md and SKILL.md before editing."
+
+For an **existing** indicator folder (user already has code), run:
+```bash
+algocdk init /path/to/indicator-folder
+```
+This adds `AGENTS.md`, `SKILL.md`, `algocdk.d.ts`, and `jsconfig.json` (without overwriting existing files). Then tell the AI to read `AGENTS.md`.
+
+If `algocdk` is not installed, copy `SKILL.md` (and `algocdk.d.ts`) from this repo into the indicator folder and instruct the AI to follow it.
+
 ## 1) Where things live (source of truth)
 
 - Platform app (loads/runs indicators): `/home/cdk/algocdk`

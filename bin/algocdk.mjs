@@ -21,7 +21,8 @@ function usage() {
   console.log(`Usage: algocdk <command> [args]
 
 Commands:
-  create <name> [--dir <dir>]      Scaffold a pure-JS indicator project
+  create <name> [--dir <dir>]      Scaffold a pure-JS indicator project (includes AGENTS.md/SKILL.md)
+  init [dir]                       Add AGENTS.md/SKILL.md/algocdk.d.ts to an existing indicator folder
   dev <indicator.js|.mjs> [--port 4173]  Local browser preview + hot reload
   info <indicator.js|.mjs>         Show indicator metadata
   validate <indicator.js|.mjs>     Validate Algocdk compatibility
@@ -33,6 +34,7 @@ Commands:
 
 Examples:
   algocdk create my-sma --dir ./my-sma
+  algocdk init ./my-existing-indicator
   algocdk dev ./my-sma/src/indicator.js
   algocdk validate ./my-sma/src/indicator.js
   algocdk build ./my-sma/src/indicator.js --out ./my-sma/dist
@@ -140,10 +142,35 @@ test(${JSON.stringify(name + ' calculate() returns aligned array')}, () => {
 `;
 }
 
+function templateAgents() {
+  return `# AGENTS.md — Algocdk Indicator Project
+
+This folder is an **Algocdk custom indicator** project. Before editing any indicator code, read and follow **\`SKILL.md\`** in this folder.
+
+## Non-negotiable rules
+- Indicator must export a default object with \`name\` and \`calculate(data, params)\`.
+- \`calculate(data, params)\` receives candle array \`[{time,open,high,low,close,volume?}]\` and must return an array of the **same length** as \`data\` (use \`null\` for warmup).
+- \`window\`: \`1\` = main chart overlay, \`2\` = separate pane (oscillator).
+- \`calculate\` runs in a Web Worker: **no** \`fetch\`, \`window\`, \`document\`, \`localStorage\`, timers, or non-deterministic side effects.
+- Optional hooks: \`draw(ctx, values, pad, spacing, yFunc, params, visibleStartIdx)\`, \`getSignalAt(candles, index, params)\`, \`onTradeResult(result, params)\`.
+- Keep logic deterministic; do not look ahead into future candles.
+
+## Dev workflow
+- Preview locally: \`algocdk dev ./src/indicator.js\` (opens browser, auto-reloads on save)
+- Validate: \`algocdk validate ./src/indicator.js\`
+- Build: \`algocdk build ./src/indicator.js --out ./dist\`
+
+See **SKILL.md** for full contract, examples, and checklist.
+`;
+}
+
 function templateReadme(name) {
   return `# ${name}
 
 Pure-JavaScript Algocdk indicator project (no TypeScript).
+
+## For AI / code assistants
+Read **\`AGENTS.md\`** (and \`SKILL.md\`) before editing. They define the Algocdk indicator contract (\`calculate(data, params)\`, same-length output, worker constraints).
 
 ## 1. Open in VS Code
 \`\`\`bash
@@ -153,6 +180,7 @@ code .
 ## 2. Preview in browser (dev mode)
 \`\`\`bash
 algocdk dev ./src/indicator.js
+# or: npm run dev
 \`\`\`
 Then open the printed local URL (default: http://127.0.0.1:4173). Edits to \`src/indicator.js\` auto-reload.
 
@@ -284,15 +312,37 @@ async function main() {
     return;
   }
 
+  if (cmd === 'init') {
+    console.log(banner());
+    const dir = path.resolve(process.cwd(), nameOrFile || '.');
+    const sdkDts = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../algocdk.d.ts');
+    const sdkSkill = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../SKILL.md');
+    ensureDir(dir);
+    if (!fs.existsSync(path.join(dir, 'AGENTS.md'))) write(path.join(dir, 'AGENTS.md'), templateAgents());
+    else console.log('exists: ' + path.join(dir, 'AGENTS.md'));
+    if (fs.existsSync(sdkSkill) && !fs.existsSync(path.join(dir, 'SKILL.md'))) fs.copyFileSync(sdkSkill, path.join(dir, 'SKILL.md'));
+    if (fs.existsSync(sdkSkill)) console.log(path.join(dir, 'SKILL.md'));
+    if (fs.existsSync(sdkDts) && !fs.existsSync(path.join(dir, 'algocdk.d.ts'))) fs.copyFileSync(sdkDts, path.join(dir, 'algocdk.d.ts'));
+    if (fs.existsSync(sdkDts)) console.log(path.join(dir, 'algocdk.d.ts'));
+    const jsconfigPath = path.join(dir, 'jsconfig.json');
+    if (!fs.existsSync(jsconfigPath)) write(jsconfigPath, JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'ES2022', moduleResolution: 'Bundler', checkJs: false, allowJs: true }, include: ['src/**/*.js', '*.js', 'algocdk.d.ts'] }, null, 2) + '\n');
+    else console.log('exists: ' + jsconfigPath);
+    console.log('Initialized Algocdk indicator AI/config files in ' + dir);
+    console.log('Tip: tell your AI "Read AGENTS.md and SKILL.md before editing indicator code."');
+    return;
+  }
+
   if (cmd === 'create') {
     console.log(banner());
     const name = nameOrFile;
     if (!name) { console.error('Missing indicator name'); process.exit(2); }
     const dir = path.resolve(process.cwd(), arg('--dir', name.toLowerCase().replace(/[^a-z0-9]+/g, '-')));
     const sdkDts = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../algocdk.d.ts');
+    const sdkSkill = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../SKILL.md');
     write(path.join(dir, 'src/indicator.js'), templateIndicator(name));
     write(path.join(dir, 'tests/indicator.test.mjs'), templateTest(name));
     write(path.join(dir, 'README.md'), templateReadme(name));
+    write(path.join(dir, 'AGENTS.md'), templateAgents());
     write(path.join(dir, 'package.json'), JSON.stringify({
       name: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
       version: '1.0.0',
@@ -310,6 +360,9 @@ async function main() {
     write(path.join(dir, 'jsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'ES2022', moduleResolution: 'Bundler', checkJs: false, allowJs: true }, include: ['src/**/*.js', 'algocdk.d.ts'] }, null, 2) + '\n');
     try {
       if (fs.existsSync(sdkDts)) fs.copyFileSync(sdkDts, path.join(dir, 'algocdk.d.ts'));
+    } catch {}
+    try {
+      if (fs.existsSync(sdkSkill)) fs.copyFileSync(sdkSkill, path.join(dir, 'SKILL.md'));
     } catch {}
     // Build a ready-to-load Algocdk bundle so the default indicator works immediately.
     try {
