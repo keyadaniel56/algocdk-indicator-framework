@@ -24,8 +24,8 @@ This toolkit gives you:
 Download the release package and install it:
 
 ```bash
-curl -L -O https://github.com/keyadaniel56/algocdk-indicator-framework/releases/download/v0.1.5/algocdk-indicator-sdk-0.1.5.tgz
-npm install -g ./algocdk-indicator-sdk-0.1.5.tgz
+curl -L -O https://github.com/keyadaniel56/algocdk-indicator-framework/releases/download/v0.1.6/algocdk-indicator-sdk-0.1.6.tgz
+npm install -g ./algocdk-indicator-sdk-0.1.6.tgz
 ```
 
 Verify installation:
