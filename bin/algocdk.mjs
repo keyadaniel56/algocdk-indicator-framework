@@ -179,10 +179,14 @@ function cmpVersion(a, b) {
 
 async function fetchLatestRelease() {
   const url = `https://api.github.com/repos/${PKG_REPO}/releases/latest`;
-  const res = await fetch(url, {
-    headers: { 'User-Agent': 'algocdk-cli', 'Accept': 'application/vnd.github+json' }
-  });
-  if (!res.ok) throw new Error(`Failed to check latest release (${res.status})`);
+  const headers = { 'User-Agent': 'algocdk-cli', 'Accept': 'application/vnd.github+json' };
+  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const res = await fetch(url, { headers });
+  if (!res.ok) {
+    let detail = '';
+    try { const j = await res.json(); if (j && j.message) detail = `: ${j.message}`; } catch {}
+    throw new Error(`Failed to check latest release (${res.status}${detail})`);
+  }
   const rel = await res.json();
   const tag = rel.tag_name || rel.name || '';
   const version = String(tag).replace(/^v/, '');
@@ -202,7 +206,9 @@ function runNpmInstall(target) {
 }
 
 async function downloadToTemp(url, filename) {
-  const res = await fetch(url, { headers: { 'User-Agent': 'algocdk-cli' } });
+  const headers = { 'User-Agent': 'algocdk-cli' };
+  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const res = await fetch(url, { headers });
   if (!res.ok) throw new Error(`Failed to download release asset (${res.status})`);
   const buf = Buffer.from(await res.arrayBuffer());
   const dest = path.join(os.tmpdir(), filename);
@@ -213,7 +219,16 @@ async function downloadToTemp(url, filename) {
 async function cmdUpdate() {
   const checkOnly = process.argv.includes('--check');
   const local = pkgMeta();
-  const latest = await fetchLatestRelease();
+  let latest;
+  try {
+    latest = await fetchLatestRelease();
+  } catch (e) {
+    console.error(`Could not check for updates: ${e.message || e}`);
+    console.error('You can update manually:');
+    console.error(`  curl -L -O https://github.com/${PKG_REPO}/releases/latest/download/algocdk-indicator-sdk-<version>.tgz`);
+    console.error('  npm install -g ./algocdk-indicator-sdk-<version>.tgz');
+    process.exit(1);
+  }
   const cmp = cmpVersion(local.version, latest.version);
   if (cmp === 0) {
     console.log(`algocdk is up to date (v${local.version}).`);
@@ -225,7 +240,7 @@ async function cmdUpdate() {
   }
   console.log(`Update available: v${local.version} -> v${latest.version}`);
   if (checkOnly) {
-    console.log(`Run: algocdk update`);
+    console.log('Run: algocdk update');
     return;
   }
   console.log(`Downloading ${latest.assetName}...`);
