@@ -11,3 +11,4 @@ node ./bin/algocdk.mjs build ./examples/native-sma.indicator.mjs --out ./dist
 ```
 
 The built `dist/*.algocdk.js` file is pure JavaScript and can be loaded into Algocdk.
+- `algocdk-platform/` - Real platform-native indicator examples copied from Algocdk (object-literal `calculate(data, params)` style).

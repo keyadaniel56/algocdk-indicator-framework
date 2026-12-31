@@ -195,9 +195,11 @@ my-sma/
 
 ## Documentation
 
+- [SKILL.md](./SKILL.md) — **AI authoring skill / rules for creating Algocdk-compatible indicators**
 - [INSTALL.md](./INSTALL.md) — installation options
 - [QUICKSTART.md](./QUICKSTART.md) — quick user flow
 - [docs/PHASE1_ARCHITECTURE.md](./docs/PHASE1_ARCHITECTURE.md) — compatibility/architecture notes
+- [examples/algocdk-platform/](./examples/algocdk-platform/) — real Algocdk indicator examples copied from the platform
 
 ## License
 
